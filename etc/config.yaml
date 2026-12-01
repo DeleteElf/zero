@@ -4,7 +4,7 @@ Name: zero-service
 #Host: 0.0.0.0
 Port: 8888
 MaxBytes: 1073741824 #  104857600
-
+#PublishIdSecret: true
 Log:
   ServiceName: my-service               # 日志中标记的服务名
   Mode: console                         # console | file | volume
@@ -31,13 +31,21 @@ Swagger:
 #一天1440分钟， 86400等于1天
 TokenReplaceTime: 31536000
 DbConfig:
-  ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable"
-  # 支持postgres、oracle、mysql等，默认支持postgres
-  DbType: postgres
-  SafeColumn: true
-  #	数据库专用日志 Silent 1 Error 2 Warn 3 Info 4
-  LogLevel: 4
-  SkipDefaultTransaction: true
+#  ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable"
+#  # 支持postgres、oracle、mysql等，默认支持postgres
+#  DbType: postgres
+  Default: default
+  Databases:
+      default:
+        ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable"
+        DbType: postgres
+        SafeColumn: true
+        #	数据库专用日志 Silent 1 Error 2 Warn 3 Info 4
+        LogLevel: 4
+        SkipDefaultTransaction: true
+      test:
+        ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable"
+        DbType: postgres
 #===========================服务端 按需===============================
 ListenOn: 0.0.0.0:9000
 Etcd:

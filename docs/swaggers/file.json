@@ -131,6 +131,32 @@
         ]
       }
     },
+    "/file/list/{type}": {
+      "get": {
+        "summary": "获取文件列表",
+        "description": "根据文件业务类型获取文件列表。",
+        "operationId": "FileListHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "file"
+        ]
+      }
+    },
     "/file/type/add": {
       "post": {
         "summary": "新增文件业务类型",
@@ -314,7 +340,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/UploadRequest"
+              "$ref": "#/definitions/TypeRequest"
             }
           }
         ],
@@ -351,7 +377,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/UploadRequestPath"
+              "$ref": "#/definitions/TypeRequestPath"
             }
           }
         ],
@@ -429,6 +455,24 @@
       "type": "object",
       "title": "TypeKeyRequestPath"
     },
+    "TypeRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "default": "file",
+          "description": "业务类型，必传，如 meeting、cms,默认是file，通用类型"
+        }
+      },
+      "title": "TypeRequest",
+      "required": [
+        "type"
+      ]
+    },
+    "TypeRequestPath": {
+      "type": "object",
+      "title": "TypeRequestPath"
+    },
     "UpdateVersionRequest": {
       "type": "object",
       "properties": {
@@ -446,24 +490,6 @@
         }
       },
       "title": "UpdateVersionRequest"
-    },
-    "UploadRequest": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "default": "file",
-          "description": "业务类型，必传，如 meeting、cms,默认是file，通用类型"
-        }
-      },
-      "title": "UploadRequest",
-      "required": [
-        "type"
-      ]
-    },
-    "UploadRequestPath": {
-      "type": "object",
-      "title": "UploadRequestPath"
     }
   },
   "securityDefinitions": {
