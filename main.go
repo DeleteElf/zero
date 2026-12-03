@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 
-	"github.com/DeleteElf/zero-config/config"
+	"github.com/DeleteElf/zero-config/config/model"
 	"github.com/DeleteElf/zero-core/entities"
 	"github.com/DeleteElf/zero-file/business"
 	"github.com/DeleteElf/zero-file/client/rpc/fileclient"
@@ -56,7 +56,8 @@ func main() {
 	//模仿 class.ForName 需要带上包名！
 	entities.GetDefaultModelFactory().Register("sys.UserInfo", entities.UserInfo{})  //注册用户对象，如果不想注册，只能走ado.DataTable
 	entities.GetDefaultModelFactory().Register("file.FileInfo", business.FileInfo{}) //注册文件对象
-	entities.GetDefaultModelFactory().Register("config.JsonItem", config.JsonItem{})
+	entities.GetDefaultModelFactory().Register("config.JsonItem", model.JsonItem{})
+	entities.GetDefaultModelFactory().Register("config.JsonTree", model.JsonTree{})
 
 	switch serviceCfg.ServiceType {
 	case ctx.RpcClient:
