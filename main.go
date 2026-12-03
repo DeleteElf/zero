@@ -4,6 +4,10 @@ import (
 	"flag"
 
 	"github.com/DeleteElf/zero-config/config/model"
+	"github.com/DeleteElf/zero-config/rest/routes/configroute"
+	"github.com/DeleteElf/zero-config/rpchandles/config"
+	"github.com/DeleteElf/zero-config/rpchandles/configclient"
+	"github.com/DeleteElf/zero-config/server/rpc/configserver"
 	"github.com/DeleteElf/zero-core/entities"
 	"github.com/DeleteElf/zero-file/business"
 	"github.com/DeleteElf/zero-file/client/rpc/fileclient"
@@ -87,6 +91,16 @@ func main() {
 			}
 			characterroute.RegisterCharacterHandlers(s, sc)
 		}
+		if cfg.Plugins["config"] {
+			sc.Services["config"] = ctx.ServiceObject{
+				Name:               "ConfigServicePlugin",
+				Version:            "1.0",
+				Enabled:            true,
+				SupportServiceType: ctx.RpcClient,
+				Service:            configclient.NewConfigService(zrpc.MustNewClient(cfg.RpcClientConfig)), //需要对每个rpc服务进行注册
+			}
+			fileroute.RegisterFileHandlers(s, sc, appCfg.File)
+		}
 		if cfg.Plugins["file"] {
 			sc.Services["file"] = ctx.ServiceObject{
 				Name:               "FileServicePlugin",
@@ -112,6 +126,9 @@ func main() {
 			if cfg.Plugins["character"] {
 				character.RegisterCharacterServiceServer(grpcServer, charactersever.NewCharacterService(sc))
 			}
+			if cfg.Plugins["config"] {
+				config.RegisterConfigServiceServer(grpcServer, configserver.NewConfigService(sc))
+			}
 			if cfg.Plugins["file"] {
 				file.RegisterFileServiceServer(grpcServer, fileserver.NewFileService(sc))
 			}
@@ -136,6 +153,9 @@ func main() {
 		}
 		if cfg.Plugins["character"] {
 			characterroute.RegisterCharacterHandlers(s, sc)
+		}
+		if cfg.Plugins["config"] {
+			configroute.RegisterHandlers(s, sc)
 		}
 		if cfg.Plugins["file"] {
 			fileroute.RegisterFileHandlers(s, sc, appCfg.File)

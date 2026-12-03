@@ -38,7 +38,8 @@ DbConfig:
   Default: default
   Databases:
       default:
-        ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable"
+        #需要配置时区 TimeZone=Asia/Shanghai，否则获取的时间戳是utc的,需要指定输出的字段为  entities.Timestamp 也可以有这个效果
+        ConnectionString: "host=localhost user=postgres dbname=postgis_demo password=pgdb123 port=5432 sslmode=disable TimeZone=Asia/Shanghai"
         DbType: postgres
         SafeColumn: true
         #	数据库专用日志 Silent 1 Error 2 Warn 3 Info 4
@@ -70,6 +71,7 @@ Plugins:
   user: true
   character: true
   file: true
+  config: true
 File:
   Directory: /upload
   Md5: true
