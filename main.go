@@ -148,6 +148,11 @@ func main() {
 
 		sc := ctx.NewServiceContext(cfg)
 		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
+		sc.Middlewares["cors"] = middleware.NewCorsMiddleware().Handle
+
+		//s.Use(sc.Middlewares["cors"])
+		//s.Use(sc.Middlewares["auth"])
+		
 		if cfg.Plugins["user"] {
 			userroute.RegisterUserHandlers(s, sc)
 		}
