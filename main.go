@@ -8,6 +8,7 @@ import (
 	"github.com/DeleteElf/zero-config/rpchandles/config"
 	"github.com/DeleteElf/zero-config/rpchandles/configclient"
 	"github.com/DeleteElf/zero-config/server/rpc/configserver"
+	"github.com/DeleteElf/zero-core/ado"
 	"github.com/DeleteElf/zero-core/entities"
 	"github.com/DeleteElf/zero-file/business"
 	"github.com/DeleteElf/zero-file/business/fileconfig"
@@ -72,7 +73,7 @@ func main() {
 		s := rest.MustNewServer(cfg.RestConf) //初始化服务
 		loghelper.InitLog()
 		sc := ctx.NewServiceContext(&cfg)
-		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
+		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime).Handle
 
 		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
 
@@ -123,6 +124,12 @@ func main() {
 		var cfg ctx.RpcServerConf
 		conf.MustLoad(*configFile, &cfg)
 		sc := ctx.NewServiceContext(cfg)
+		ado.InitDataFactory(cfg.DbConfig)          //初始化数据库
+		err := saas.GetPassportService().InitKey() //初始化saas服务
+		if err != nil {
+			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
+			return
+		}
 		s := zrpc.MustNewServer(cfg.RpcServerConf, func(grpcServer *grpc.Server) {
 			//在这里进行多个服务的实际注册
 			if cfg.Plugins["user"] {
@@ -150,13 +157,14 @@ func main() {
 		conf.MustLoad(*configFile, &cfg)
 		s := rest.MustNewServer(cfg.RestConf) //初始化服务
 		loghelper.InitLog()
-		err := saas.GetPassportService(cfg.GetDbConfig()).InitKey()
+		ado.InitDataFactory(cfg.DbConfig)          //初始化数据库
+		err := saas.GetPassportService().InitKey() //初始化saas服务
 		if err != nil {
 			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
 			return
 		}
 		sc := ctx.NewServiceContext(cfg)
-		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
+		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime).Handle
 
 		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
 
