@@ -10,6 +10,7 @@ import (
 	"github.com/DeleteElf/zero-config/server/rpc/configserver"
 	"github.com/DeleteElf/zero-core/entities"
 	"github.com/DeleteElf/zero-file/business"
+	"github.com/DeleteElf/zero-file/business/fileconfig"
 	"github.com/DeleteElf/zero-file/client/rpc/fileclient"
 	"github.com/DeleteElf/zero-file/rest/routes/fileroute"
 	"github.com/DeleteElf/zero-file/rpchandles/file"
@@ -22,6 +23,7 @@ import (
 	"github.com/DeleteElf/zero-user/rpchandles/user"
 	"github.com/DeleteElf/zero-user/server/rpc/charactersever"
 	"github.com/DeleteElf/zero-user/server/rpc/userserver"
+	"github.com/DeleteElf/zero-web-core/business/saas"
 	"github.com/DeleteElf/zero-web-core/ctx"
 	"github.com/DeleteElf/zero-web-core/middleware"
 	"github.com/DeleteElf/zero-web-core/swagger"
@@ -42,7 +44,7 @@ var (
 )
 
 type AppPluginConfig struct {
-	File business.FileConf `json:",optional"` //按需的插件配置，通过RegisterHandlers的扩展独立参数传入
+	File fileconfig.FileConf `json:",optional"` //按需的插件配置，通过RegisterHandlers的扩展独立参数传入
 }
 
 func main() {
@@ -70,7 +72,10 @@ func main() {
 		s := rest.MustNewServer(cfg.RestConf) //初始化服务
 		loghelper.InitLog()
 		sc := ctx.NewServiceContext(&cfg)
-		sc.Middlewares["Auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
+		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
+
+		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
+
 		if cfg.Plugins["user"] {
 			sc.Services["user"] = ctx.ServiceObject{
 				Name:               "UserServicePlugin",
@@ -145,14 +150,16 @@ func main() {
 		conf.MustLoad(*configFile, &cfg)
 		s := rest.MustNewServer(cfg.RestConf) //初始化服务
 		loghelper.InitLog()
-
+		err := saas.GetPassportService(cfg.GetDbConfig()).InitKey()
+		if err != nil {
+			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
+			return
+		}
 		sc := ctx.NewServiceContext(cfg)
 		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime, cfg.GetDbConfig()).Handle
-		sc.Middlewares["cors"] = middleware.NewCorsMiddleware().Handle
 
-		//s.Use(sc.Middlewares["cors"])
-		//s.Use(sc.Middlewares["auth"])
-		
+		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
+
 		if cfg.Plugins["user"] {
 			userroute.RegisterUserHandlers(s, sc)
 		}
