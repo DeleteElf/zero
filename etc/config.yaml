@@ -9,7 +9,7 @@ Log:
   ServiceName: my-service               # 日志中标记的服务名
   Mode: console                         # console | file | volume
   Encoding: plain                       # json | plain（plain 可读性好，json 适合采集）
-  Level: info                           # error | severe | info | debug
+  Level: debug                           # error | severe | info | debug
   Path: logs                            # 日志目录（Mode=file 时生效）
   Compress: true                        # 轮转后压缩
   Stat: false                           # 是否输出统计日志
