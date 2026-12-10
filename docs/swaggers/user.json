@@ -1,8 +1,8 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "用户管理",
-    "version": "1.0"
+    "title": "",
+    "version": ""
   },
   "schemes": [
     "http",
@@ -43,6 +43,32 @@
         ],
         "consumes": [
           "multipart/form-data"
+        ]
+      }
+    },
+    "/saas/loginApp/{appid}": {
+      "get": {
+        "summary": "用户登录到指定app",
+        "description": "根据用户提供的app_id、access_token登录到授权的app",
+        "operationId": "LoginAppHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "appid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "saas"
         ]
       }
     },
@@ -144,6 +170,10 @@
     "IdRequest": {
       "type": "object",
       "title": "IdRequest"
+    },
+    "LoginAppRequest": {
+      "type": "object",
+      "title": "LoginAppRequest"
     },
     "LoginRequest": {
       "type": "object",

@@ -9,6 +9,7 @@ import (
 	"github.com/DeleteElf/zero-config/rpchandles/configclient"
 	"github.com/DeleteElf/zero-config/server/rpc/configserver"
 	"github.com/DeleteElf/zero-core/ado"
+	"github.com/DeleteElf/zero-core/cfg"
 	"github.com/DeleteElf/zero-core/entities"
 	"github.com/DeleteElf/zero-file/business"
 	"github.com/DeleteElf/zero-file/business/fileconfig"
@@ -56,7 +57,7 @@ func main() {
 		// ./zero -f etc/config.yaml -t 1    # HTTP 服务
 		// ./zero -f etc/config.yaml -t 2    # RPC 客户端
 		// ./zero -f etc/config.yaml -t 4    # RPC 服务
-		serviceCfg.ServiceType = ctx.ServiceType(*serviceType) //命令行优先级高于配置文件，这样我们可以通过命令行来启动不同的形态
+		serviceCfg.ServiceType = cfg.ServiceType(*serviceType) //命令行优先级高于配置文件，这样我们可以通过命令行来启动不同的形态
 	}
 	var appCfg AppPluginConfig
 	conf.MustLoad(*configFile, &appCfg) //加载app插件配置
@@ -67,124 +68,124 @@ func main() {
 	entities.GetDefaultModelFactory().Register("config.JsonTree", model.JsonTree{})
 
 	switch serviceCfg.ServiceType {
-	case ctx.RpcClient:
-		var cfg ctx.RpcClientConf
-		conf.MustLoad(*configFile, &cfg)
-		s := rest.MustNewServer(cfg.RestConf) //初始化服务
-		loghelper.InitLog()
-		sc := ctx.NewServiceContext(&cfg)
-		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime).Handle
+	case cfg.RpcClient:
+		var clientConf ctx.RpcClientConf
+		conf.MustLoad(*configFile, &clientConf)
+		s := rest.MustNewServer(clientConf.RestConf) //初始化服务
+		//loghelper.InitLog()
+		sc := ctx.NewServiceContext(&clientConf)
+		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, clientConf.SessionTime).Handle
 
 		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
 
-		if cfg.Plugins["user"] {
+		if clientConf.Plugins["user"] {
 			sc.Services["user"] = ctx.ServiceObject{
 				Name:               "UserServicePlugin",
 				Version:            "1.0",
 				Enabled:            true,
-				SupportServiceType: ctx.RpcClient,
-				Service:            userclient.NewUserService(zrpc.MustNewClient(cfg.RpcClientConfig)), //需要对每个rpc服务进行注册
+				SupportServiceType: cfg.RpcClient,
+				Service:            userclient.NewUserService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
 			userroute.RegisterUserHandlers(s, sc)
 		}
-		if cfg.Plugins["character"] {
+		if clientConf.Plugins["character"] {
 			sc.Services["character"] = ctx.ServiceObject{
 				Name:               "CharacterServicePlugin",
 				Version:            "1.0",
 				Enabled:            true,
-				SupportServiceType: ctx.RpcClient,
-				Service:            characterclient.NewCharacterService(zrpc.MustNewClient(cfg.RpcClientConfig)), //需要对每个rpc服务进行注册
+				SupportServiceType: cfg.RpcClient,
+				Service:            characterclient.NewCharacterService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
 			characterroute.RegisterCharacterHandlers(s, sc)
 		}
-		if cfg.Plugins["config"] {
+		if clientConf.Plugins["config"] {
 			sc.Services["config"] = ctx.ServiceObject{
 				Name:               "ConfigServicePlugin",
 				Version:            "1.0",
 				Enabled:            true,
-				SupportServiceType: ctx.RpcClient,
-				Service:            configclient.NewConfigService(zrpc.MustNewClient(cfg.RpcClientConfig)), //需要对每个rpc服务进行注册
+				SupportServiceType: cfg.RpcClient,
+				Service:            configclient.NewConfigService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
 			fileroute.RegisterFileHandlers(s, sc, appCfg.File)
 		}
-		if cfg.Plugins["file"] {
+		if clientConf.Plugins["file"] {
 			sc.Services["file"] = ctx.ServiceObject{
 				Name:               "FileServicePlugin",
 				Version:            "1.0",
 				Enabled:            true,
-				SupportServiceType: ctx.RpcClient,
-				Service:            fileclient.NewFileService(zrpc.MustNewClient(cfg.RpcClientConfig)), //需要对每个rpc服务进行注册
+				SupportServiceType: cfg.RpcClient,
+				Service:            fileclient.NewFileService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
 			fileroute.RegisterFileHandlers(s, sc, appCfg.File)
 		}
 		defer s.Stop()
-		loghelper.Infof("rpc 客户端启动！！！监听地址%s:%d...", cfg.Host, cfg.Port)
+		loghelper.Infof("rpc 客户端启动！！！监听地址%s:%d...", clientConf.Host, clientConf.Port)
 		s.Start()
-	case ctx.RpcServer:
-		var cfg ctx.RpcServerConf
-		conf.MustLoad(*configFile, &cfg)
-		sc := ctx.NewServiceContext(cfg)
-		ado.InitDataFactory(cfg.DbConfig)          //初始化数据库
+	case cfg.RpcServer:
+		var serverConf ctx.RpcServerConf
+		conf.MustLoad(*configFile, &serverConf)
+		sc := ctx.NewServiceContext(serverConf)
+		ado.InitDataFactory(serverConf.DbConfig)   //初始化数据库
 		err := saas.GetPassportService().InitKey() //初始化saas服务
 		if err != nil {
 			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
 			return
 		}
-		s := zrpc.MustNewServer(cfg.RpcServerConf, func(grpcServer *grpc.Server) {
+		s := zrpc.MustNewServer(serverConf.RpcServerConf, func(grpcServer *grpc.Server) {
 			//在这里进行多个服务的实际注册
-			if cfg.Plugins["user"] {
+			if serverConf.Plugins["user"] {
 				user.RegisterUserServiceServer(grpcServer, userserver.NewUserService(sc))
 			}
-			if cfg.Plugins["character"] {
+			if serverConf.Plugins["character"] {
 				character.RegisterCharacterServiceServer(grpcServer, charactersever.NewCharacterService(sc))
 			}
-			if cfg.Plugins["config"] {
+			if serverConf.Plugins["config"] {
 				config.RegisterConfigServiceServer(grpcServer, configserver.NewConfigService(sc))
 			}
-			if cfg.Plugins["file"] {
+			if serverConf.Plugins["file"] {
 				file.RegisterFileServiceServer(grpcServer, fileserver.NewFileService(sc))
 			}
-			if cfg.Mode == service.DevMode || cfg.Mode == service.TestMode {
+			if serverConf.Mode == service.DevMode || serverConf.Mode == service.TestMode {
 				reflection.Register(grpcServer)
 			}
 		})
-		loghelper.InitLog() //要读取完RpcServerConf 后才能正确打印日志！
+		//loghelper.InitLog() //要读取完RpcServerConf 后才能正确打印日志！
 		defer s.Stop()
-		loghelper.Infof("rpc服务启动！！！监听地址%s...", cfg.ListenOn)
+		loghelper.Infof("rpc服务启动！！！监听地址%s...", serverConf.ListenOn)
 		s.Start()
-	case ctx.Rest:
-		var cfg ctx.RestConf
-		conf.MustLoad(*configFile, &cfg)
-		s := rest.MustNewServer(cfg.RestConf) //初始化服务
-		loghelper.InitLog()
-		ado.InitDataFactory(cfg.DbConfig)          //初始化数据库
+	case cfg.Rest:
+		var restConf ctx.RestConf
+		conf.MustLoad(*configFile, &restConf)
+
+		s := rest.MustNewServer(restConf.RestConf) //初始化服务
+		sc := ctx.NewServiceContext(restConf)
 		err := saas.GetPassportService().InitKey() //初始化saas服务
 		if err != nil {
 			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
 			return
 		}
-		sc := ctx.NewServiceContext(cfg)
-		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, cfg.SessionTime).Handle
+
+		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, restConf.SessionTime).Handle
 
 		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册
 
-		if cfg.Plugins["user"] {
+		if restConf.Plugins["user"] {
 			userroute.RegisterUserHandlers(s, sc)
 		}
-		if cfg.Plugins["character"] {
+		if restConf.Plugins["character"] {
 			characterroute.RegisterCharacterHandlers(s, sc)
 		}
-		if cfg.Plugins["config"] {
+		if restConf.Plugins["config"] {
 			configroute.RegisterHandlers(s, sc)
 		}
-		if cfg.Plugins["file"] {
+		if restConf.Plugins["file"] {
 			fileroute.RegisterFileHandlers(s, sc, appCfg.File)
 		}
-		if cfg.GetSwaggerConf().Enabled {
-			swagger.RegisterFileHandlers(s, sc)
+		if restConf.GetSwaggerConf().Enabled {
+			swagger.RegisterDocsHandlers(s)
 		}
 		defer s.Stop()
-		loghelper.Infof("网站启动！！！监听地址%s:%d...", cfg.Host, cfg.Port)
+		loghelper.Infof("网站启动！！！监听地址%s:%d...", restConf.Host, restConf.Port)
 		s.Start()
 	}
 }
