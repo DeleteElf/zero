@@ -2,7 +2,6 @@ package main
 
 import (
 	"flag"
-	"net/http"
 
 	"github.com/DeleteElf/zero-config/config/model"
 	"github.com/DeleteElf/zero-config/rest/routes/configroute"
@@ -50,14 +49,6 @@ type AppPluginConfig struct {
 	File fileconfig.FileConf `json:",optional"` //按需的插件配置，通过RegisterHandlers的扩展独立参数传入
 }
 
-func AddCorsOnMethodOptions(s *rest.Server) {
-	s.AddRoutes([]rest.Route{
-		//{Method: http.MethodOptions, Path: "/*path", Handler: CorsPreflight},
-		{Method: http.MethodOptions, Path: "/saas/loginApp/:appid", Handler: middleware.CorsPreflight},
-	})
-
-}
-
 func main() {
 	flag.Parse() //读取配置文件
 	var serviceCfg ctx.ServiceConf
@@ -95,7 +86,7 @@ func main() {
 				SupportServiceType: cfg.RpcClient,
 				Service:            userclient.NewUserService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
-			userroute.RegisterUserHandlers(s, sc)
+			userroute.RegisterUserHandlers(s, sc, false)
 		}
 		if clientConf.Plugins["character"] {
 			sc.Services["character"] = ctx.ServiceObject{
@@ -173,13 +164,12 @@ func main() {
 			loghelper.Errorf("初始化密钥发生错误:%s", err.Error())
 			return
 		}
-		AddCorsOnMethodOptions(s)                    //同时给所有的options注册
 		s.Use(middleware.NewCorsMiddleware().Handle) //全局注册正常的请求
 
 		sc.Middlewares["auth"] = middleware.NewAuthInterceptor(sc.RedisClient, restConf.SessionTime).Handle
 
 		if restConf.Plugins["user"] {
-			userroute.RegisterUserHandlers(s, sc)
+			userroute.RegisterUserHandlers(s, sc, true)
 		}
 		if restConf.Plugins["character"] {
 			characterroute.RegisterCharacterHandlers(s, sc)
