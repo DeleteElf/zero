@@ -86,7 +86,7 @@ func main() {
 				SupportServiceType: cfg.RpcClient,
 				Service:            userclient.NewUserService(zrpc.MustNewClient(clientConf.RpcClientConfig)), //需要对每个rpc服务进行注册
 			}
-			userroute.RegisterUserHandlers(s, sc, false)
+			userroute.RegisterUserHandlers(s, sc, true)
 		}
 		if clientConf.Plugins["character"] {
 			sc.Services["character"] = ctx.ServiceObject{
@@ -185,6 +185,7 @@ func main() {
 		}
 		defer s.Stop()
 		loghelper.Infof("网站启动！！！监听地址%s:%d...", restConf.Host, restConf.Port)
+
 		s.Start()
 	}
 }
