@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 
-	"github.com/DeleteElf/zero-config/config/model"
+	"github.com/DeleteElf/zero-config/config/configmodel"
 	"github.com/DeleteElf/zero-config/rest/routes/configroute"
 	"github.com/DeleteElf/zero-config/rpchandles/config"
 	"github.com/DeleteElf/zero-config/rpchandles/configclient"
@@ -11,12 +11,13 @@ import (
 	"github.com/DeleteElf/zero-core/ado"
 	"github.com/DeleteElf/zero-core/cfg"
 	"github.com/DeleteElf/zero-core/entities"
-	"github.com/DeleteElf/zero-file/business"
 	"github.com/DeleteElf/zero-file/business/fileconfig"
+	"github.com/DeleteElf/zero-file/business/filemodel"
 	"github.com/DeleteElf/zero-file/client/rpc/fileclient"
 	"github.com/DeleteElf/zero-file/rest/routes/fileroute"
 	"github.com/DeleteElf/zero-file/rpchandles/file"
 	"github.com/DeleteElf/zero-file/server/rpc/fileserver"
+	"github.com/DeleteElf/zero-stock/business/stockmodel"
 	"github.com/DeleteElf/zero-user/client/rpc/characterclient"
 	"github.com/DeleteElf/zero-user/client/rpc/userclient"
 	"github.com/DeleteElf/zero-user/rest/routes/characterroute"
@@ -62,10 +63,12 @@ func main() {
 	var appCfg AppPluginConfig
 	conf.MustLoad(*configFile, &appCfg) //加载app插件配置
 	//模仿 class.ForName 需要带上包名！
-	entities.GetDefaultModelFactory().Register("sys.UserInfo", entities.UserInfo{})  //注册用户对象，如果不想注册，只能走ado.DataTable
-	entities.GetDefaultModelFactory().Register("file.FileInfo", business.FileInfo{}) //注册文件对象
-	entities.GetDefaultModelFactory().Register("config.JsonItem", model.JsonItem{})
-	entities.GetDefaultModelFactory().Register("config.JsonTree", model.JsonTree{})
+	entities.GetDefaultModelFactory().Register("sys.UserInfo", entities.UserInfo{})   //注册用户对象，如果不想注册，只能走ado.DataTable
+	entities.GetDefaultModelFactory().Register("file.FileInfo", filemodel.FileInfo{}) //注册文件对象
+	entities.GetDefaultModelFactory().Register("config.JsonItem", configmodel.JsonItem{})
+	entities.GetDefaultModelFactory().Register("config.JsonTree", configmodel.JsonTree{})
+	entities.GetDefaultModelFactory().Register("stock.Company", stockmodel.Company{})
+	entities.GetDefaultModelFactory().Register("stock.Quote", stockmodel.Quote{})
 
 	switch serviceCfg.ServiceType {
 	case cfg.RpcClient:
