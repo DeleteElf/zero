@@ -77,4 +77,5 @@ File:
   Md5: true
 Etl:
   Enabled: true
-  MachineName: PC-PAQHBVPFDXTY
+#  MachineName: PC-PAQHBVPFDXTY
+  ScanInterval: 3
