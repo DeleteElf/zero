@@ -8,6 +8,7 @@ import (
 	"github.com/DeleteElf/zero-config/rpchandles/config"
 	"github.com/DeleteElf/zero-config/rpchandles/configclient"
 	"github.com/DeleteElf/zero-config/server/rpc/configserver"
+	"github.com/DeleteElf/zero-config/workers"
 	"github.com/DeleteElf/zero-core/ado"
 	"github.com/DeleteElf/zero-core/cfg"
 	"github.com/DeleteElf/zero-core/entities"
@@ -189,6 +190,10 @@ func main() {
 		defer s.Stop()
 		loghelper.Infof("网站启动！！！监听地址%s:%d...", restConf.Host, restConf.Port)
 
+		if restConf.EtlConf.Enabled {
+			scheduler := workers.NewScheduler(&restConf.EtlConf)
+			scheduler.Start()
+		}
 		s.Start()
 	}
 }

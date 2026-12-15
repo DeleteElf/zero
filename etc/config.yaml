@@ -75,3 +75,6 @@ Plugins:
 File:
   Directory: /upload
   Md5: true
+Etl:
+  Enabled: true
+  MachineName: PC-PAQHBVPFDXTY
