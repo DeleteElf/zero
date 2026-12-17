@@ -9,6 +9,7 @@ import (
 	"github.com/DeleteElf/zero-config/rpchandles/configclient"
 	"github.com/DeleteElf/zero-config/server/rpc/configserver"
 	"github.com/DeleteElf/zero-config/workers"
+	"github.com/DeleteElf/zero-config/workers/etl"
 	"github.com/DeleteElf/zero-core/ado"
 	"github.com/DeleteElf/zero-core/cfg"
 	"github.com/DeleteElf/zero-core/entities"
@@ -68,6 +69,9 @@ func main() {
 	entities.GetDefaultModelFactory().Register("file.FileInfo", filemodel.FileInfo{}) //注册文件对象
 	entities.GetDefaultModelFactory().Register("config.JsonItem", configmodel.JsonItem{})
 	entities.GetDefaultModelFactory().Register("config.JsonTree", configmodel.JsonTree{})
+
+	entities.GetDefaultModelFactory().Register("etl.SendRestWorker", etl.SendRestWorker{})
+
 	entities.GetDefaultModelFactory().Register("stock.Company", stockmodel.Company{})
 	entities.GetDefaultModelFactory().Register("stock.Quote", stockmodel.Quote{})
 
