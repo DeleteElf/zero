@@ -1,0 +1,275 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "",
+    "version": ""
+  },
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/export/form/{id}": {
+      "get": {
+        "summary": "导出报表的配置",
+        "description": "导出报表的配置到指定文件。",
+        "operationId": "ExportFormHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/export/json/{id}": {
+      "get": {
+        "summary": "导出json的配置",
+        "description": "导出json的配置到指定文件。",
+        "operationId": "ExportJsonHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/export/jsontree/{id}": {
+      "get": {
+        "summary": "导出json tree的配置",
+        "description": "导出json tree的配置到指定文件。",
+        "operationId": "ExportJsonTreeHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/export/report/{id}": {
+      "get": {
+        "summary": "导出报表的配置",
+        "description": "导出报表的配置到指定文件。",
+        "operationId": "ExportReportHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/form/{fid}": {
+      "get": {
+        "summary": "获取表单数据",
+        "description": "获取表单配置对应的数据。",
+        "operationId": "GetFormConfigHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "fid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "json"
+        ]
+      }
+    },
+    "/json/{jid}": {
+      "get": {
+        "summary": "获取json数据",
+        "description": "获取json配置对应的数据。",
+        "operationId": "GetJsonDataHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "jid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "json"
+        ]
+      }
+    },
+    "/report/{rid}": {
+      "get": {
+        "summary": "获取报表数据",
+        "description": "获取报表配置对应的数据。",
+        "operationId": "GetReportHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "json"
+        ]
+      }
+    },
+    "/tree/{jid}": {
+      "get": {
+        "summary": "获取树结构的json数据",
+        "description": "获取json tree配置对应的数据。",
+        "operationId": "GetJsonTreeDataHandler",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "jid",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "json"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "FidRequestPath": {
+      "type": "object",
+      "title": "FidRequestPath"
+    },
+    "IdRequestPath": {
+      "type": "object",
+      "title": "IdRequestPath"
+    },
+    "JidRequestPath": {
+      "type": "object",
+      "title": "JidRequestPath"
+    },
+    "Response": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32",
+          "description": "状态码，\"0\" 表示成功，\"-1\" 表示失败"
+        },
+        "message": {
+          "type": "string",
+          "description": "提示信息"
+        },
+        "result": {
+          "type": "string",
+          "description": "业务数据（JSON 字符串）"
+        }
+      },
+      "title": "Response",
+      "required": [
+        "code"
+      ]
+    },
+    "RidRequestPath": {
+      "type": "object",
+      "title": "RidRequestPath"
+    }
+  },
+  "securityDefinitions": {
+    "apiKey": {
+      "type": "apiKey",
+      "description": "Enter JWT Bearer token **_only_**",
+      "name": "Authorization",
+      "in": "header"
+    }
+  }
+}
