@@ -78,4 +78,4 @@ File:
 Etl:
   Enabled: true
 #  MachineName: PC-PAQHBVPFDXTY
-  ScanInterval: 3
+  ScanInterval: 60
